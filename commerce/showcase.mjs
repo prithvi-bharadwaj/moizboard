@@ -17,7 +17,13 @@ await build({
 for (const file of ['brands', 'daybook.svg'])
   cpSync(root + 'public/' + file, outDir + '/' + file, { recursive: true })
 cpSync(root + 'link-preview.png', outDir + '/preview.png')
-for (const name of ['daybook.mp4', 'daybook-vertical.mp4', 'daybook.vtt'])
+for (const name of [
+  'daybook.mp4',
+  'daybook-vertical.mp4',
+  'daybook.vtt',
+  'daybook.jpg',
+  'daybook-vertical.jpg',
+])
   cpSync(root + 'trailer/' + name, outDir + '/' + name)
 const index = outDir + '/index.html'
 const head = `<meta name="theme-color" content="#fbfbfa">

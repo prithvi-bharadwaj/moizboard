@@ -1,16 +1,19 @@
-import { useEffect, useRef } from 'react'
-import { X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Play, X } from 'lucide-react'
 import { showcase } from './data'
 
 export const hasTrailer = showcase
 export function Trailer({ close }: { close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const video = useRef<HTMLVideoElement>(null)
+  const [started, setStarted] = useState(false)
+  const [portrait] = useState(() => matchMedia('(orientation:portrait)').matches)
+  const source = portrait ? '/daybook-vertical' : '/daybook'
   useEffect(() => {
     const el = ref.current!
     el.showModal()
     return () => el.close()
   }, [])
-  const portrait = matchMedia('(orientation:portrait)').matches
   return (
     <dialog
       ref={ref}
@@ -25,15 +28,28 @@ export function Trailer({ close }: { close: () => void }) {
         <X />
       </button>
       <video
-        src={portrait ? '/daybook-vertical.mp4' : '/daybook.mp4'}
+        ref={video}
+        src={source + '.mp4'}
         playsInline
         autoPlay
-        controls
+        controls={started}
+        onPlay={() => setStarted(true)}
+        onError={() => setStarted(true)}
         preload="metadata"
-        poster="/preview.png"
+        poster={source + '.jpg'}
       >
         <track kind="captions" src="/daybook.vtt" srcLang="en" label="English" />
       </video>
+      {!started && (
+        <button
+          className="start-film"
+          onClick={() => video.current?.play().catch(() => setStarted(true))}
+        >
+          <span>
+            <Play size={18} fill="currentColor" /> Play trailer · 38s
+          </span>
+        </button>
+      )}
     </dialog>
   )
 }
