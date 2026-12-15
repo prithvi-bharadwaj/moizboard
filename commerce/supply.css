@@ -1,0 +1,482 @@
+.supply-planner,
+.supply-retail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.18px;
+}
+.sp-stats,
+.sp-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.sp-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.supply-planner .panel,
+.supply-retail .panel {
+  padding: 22px 24px;
+}
+.sp-stats > .panel {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 9px;
+}
+.sp-stats span,
+.sp-selector > span,
+.sp-balance span,
+.sp-ticks,
+.sp-fine,
+.sp-schedule p,
+.sp-setup p,
+.sp-trade p,
+.sp-deductions p,
+.sp-velocity p,
+.sp-action p {
+  color: #616268;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.sp-stats strong,
+.sp-cash strong,
+.sp-deductions strong,
+.sp-result strong {
+  font-weight: 620;
+  font-size: clamp(24px, 2.15vw, 34px);
+  line-height: 1.1;
+  letter-spacing: -1.2px;
+  overflow-wrap: anywhere;
+}
+.supply-planner small,
+.supply-retail small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #6c6d72;
+  font-weight: 430;
+}
+.sp-action {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: space-between;
+}
+.sp-status {
+  border-radius: 6px;
+  background: #e5f7ee;
+  color: #0b7754;
+  font-weight: 570;
+  font-size: 13px;
+  padding: 5px 9px;
+}
+.sp-status.sp-warn {
+  background: #ffede2;
+  color: #ad390d;
+}
+.sp-action h3 {
+  margin: 14px 0 6px;
+  font-size: clamp(20px, 1.85vw, 26px);
+  letter-spacing: -0.8px;
+}
+.sp-range {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-top: 20px;
+}
+.sp-range b,
+.sp-line b,
+.sp-schedule summary span,
+.sp-velocity button b {
+  font-weight: 590;
+}
+.sp-range input {
+  display: block;
+  grid-column: 1/-1;
+  width: 100%;
+  margin: 0;
+  height: 40px;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+.sp-toggle {
+  width: 100%;
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 8px;
+  text-align: left;
+  font-size: 15px;
+}
+.sp-toggle small,
+.sp-schedule small,
+.sp-velocity small,
+.sp-result small {
+  margin-top: 4px;
+}
+.sp-toggle i {
+  display: flex;
+  width: 42px;
+  min-width: 42px;
+  padding: 3px;
+  border-radius: 16px;
+  background: #a7a9ad;
+}
+.sp-toggle i:after {
+  content: '';
+  background: white;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  box-shadow: 0 1px 4px #0002;
+}
+.sp-toggle[aria-checked='true'] i {
+  background: #12876e;
+  justify-content: end;
+}
+.sp-balance,
+.sp-ticks,
+.sp-line,
+.sp-buttons,
+.sp-selector,
+.sp-selector label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sp-balance {
+  margin-top: 14px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.sp-cash svg {
+  overflow: visible;
+  display: block;
+  width: 100%;
+  height: 154px;
+  margin: 12px 0 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.sp-ticks,
+.sp-line,
+.sp-selector {
+  justify-content: space-between;
+}
+.sp-ticks {
+  font-size: 12px;
+}
+.sp-line {
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+}
+.sp-line:last-child {
+  padding-bottom: 0;
+}
+.sp-cash .sp-line {
+  margin-top: 14px;
+}
+.sp-schedule h2,
+.sp-velocity h2,
+.sp-deductions h2,
+.sp-trade h2 {
+  margin-bottom: 8px;
+}
+.sp-schedule p,
+.sp-velocity p,
+.sp-setup p {
+  margin-bottom: 14px;
+}
+.sp-schedule details {
+  border-top: 1px solid var(--line);
+}
+.sp-schedule summary,
+.sp-setup summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr)) 18px;
+  gap: 12px;
+  align-items: center;
+  padding: 16px 0;
+  overflow-wrap: anywhere;
+}
+.sp-schedule summary::-webkit-details-marker,
+.sp-setup summary::-webkit-details-marker {
+  display: none;
+}
+.sp-schedule summary span:not(:first-child) {
+  text-align: right;
+}
+.sp-schedule details:last-child:not([open]) summary {
+  padding-bottom: 0;
+}
+.sp-schedule details[open],
+.sp-setup[open] summary {
+  padding-bottom: 16px;
+}
+.sp-schedule summary svg,
+.sp-setup summary svg {
+  color: #626364;
+}
+.sp-schedule details[open] summary svg,
+.sp-setup[open] summary svg:last-child {
+  transform: rotate(90deg);
+}
+.sp-setup summary {
+  grid-template-columns: 18px 1fr 18px;
+  padding: 0;
+  font-weight: 550;
+}
+.sp-selector select,
+.sp-setup input,
+.sp-manual input {
+  width: 100%;
+  height: 42px;
+  border-radius: 8px;
+  background: white;
+  border: 1px solid #dbdbd8;
+  padding: 0 10px;
+  max-width: 100%;
+  min-width: 0;
+}
+.sp-setup label,
+.sp-manual label {
+  min-width: 0;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sp-setup form > label {
+  max-width: 200px;
+}
+.sp-setup fieldset,
+.sp-manual,
+.sp-trade {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) repeat(4, minmax(0, 1fr)) 32px;
+  gap: 12px;
+  align-items: end;
+}
+.sp-setup fieldset {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 16px 0;
+  min-width: 0;
+  padding: 10px 0;
+}
+.sp-setup legend {
+  color: #636469;
+  font-size: 13px;
+  padding-right: 10px;
+}
+.sp-selector label {
+  min-width: 0;
+}
+.sp-manual {
+  grid-template-columns: 1fr 1fr auto;
+}
+.sp-manual label {
+  min-width: 0;
+}
+.sp-velocity button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(90px, auto) 1fr 44px;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  padding: 12px 10px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.sp-velocity button[aria-pressed='true'] {
+  background: #f3f3ef;
+}
+.sp-velocity button span:nth-child(2) {
+  height: 12px;
+  background: #ededea;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.sp-velocity button i {
+  height: 100%;
+  display: block;
+  border-radius: 4px;
+  background: #168971;
+}
+.sp-velocity button b {
+  text-align: right;
+  font-size: 16px;
+}
+.sp-deductions strong {
+  display: block;
+  margin: 12px 0 5px;
+}
+.sp-stack {
+  display: flex;
+  gap: 2px;
+  overflow: hidden;
+  border-radius: 4px;
+  height: 10px;
+  margin: 18px 0;
+}
+.sp-stack i,
+.sp-deductions .sp-line span:before {
+  background: #f96a33;
+}
+.sp-stack i:nth-child(2),
+.sp-deductions .sp-line:nth-last-child(2) span:before {
+  background: #7564e4;
+}
+.sp-stack i:last-child,
+.sp-deductions .sp-line:last-child span:before {
+  background: #2eb398;
+}
+.sp-deductions .sp-line span:before {
+  content: '';
+  display: inline-block;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+}
+.sp-trade {
+  grid-template-columns: 1fr 1fr minmax(180px, 0.75fr);
+  gap: 24px;
+  align-items: center;
+}
+.sp-trade .sp-range {
+  margin-top: 8px;
+}
+.sp-result {
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+}
+.sp-fine {
+  font-size: 13px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .sp-velocity button:hover {
+    background: #f5f5f3;
+  }
+  .sp-schedule summary:hover,
+  .sp-setup summary:hover {
+    color: var(--accent);
+  }
+}
+@media (max-width: 1150px) {
+  .supply-planner .panel,
+  .supply-retail .panel {
+    padding: 18px;
+  }
+  .sp-trade {
+    gap: 16px;
+  }
+  .sp-stats strong {
+    font-size: 24px;
+  }
+}
+@media (max-width: 800px) {
+  .sp-grid,
+  .sp-trade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-stats {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+  }
+  .sp-stats .panel {
+    padding: 14px;
+    gap: 6px;
+  }
+  .sp-stats > .panel:last-child {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 8px;
+  }
+  .sp-stats > .panel:last-child strong {
+    grid-column: 2;
+    grid-row: 1/3;
+    align-self: center;
+  }
+  .sp-result {
+    padding: 14px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .sp-trade {
+    gap: 6px;
+  }
+  .sp-setup fieldset,
+  .sp-manual {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp-setup fieldset label:first-of-type,
+  .sp-manual .btn {
+    grid-column: 1/-1;
+  }
+  .sp-setup input,
+  .sp-manual input,
+  .sp-selector select {
+    font-size: 16px;
+  }
+  .sp-selector {
+    align-items: start;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sp-selector label {
+    width: 100%;
+  }
+  .sp-selector select {
+    flex: 1;
+  }
+  .sp-selector > span {
+    font-size: 13px;
+  }
+}
+@media (max-width: 550px) {
+  .sp-stats strong,
+  .sp-result strong {
+    font-size: clamp(19px, 5.7vw, 25px);
+    letter-spacing: -0.8px;
+  }
+  .sp-stats span,
+  .sp-stats small,
+  .sp-schedule summary small,
+  .sp-balance span,
+  .sp-line {
+    font-size: 13px;
+  }
+  .sp-schedule summary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 16px;
+    gap: 14px;
+  }
+  .sp-schedule summary svg {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .sp-schedule summary span:nth-child(3) {
+    text-align: left;
+  }
+  .sp-velocity button {
+    grid-template-columns: minmax(86px, auto) 1fr 32px;
+    gap: 8px;
+    padding: 12px 5px;
+  }
+  .sp-balance {
+    gap: 6px;
+  }
+  .sp-manual {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sp-buttons {
+    flex-wrap: wrap;
+  }
+}

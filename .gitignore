@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.context/
+.vercel/
+.env*
+.DS_Store
+__pycache__/

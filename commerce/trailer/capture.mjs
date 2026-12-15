@@ -1,0 +1,61 @@
+import { chromium } from 'playwright'
+import { mkdirSync } from 'node:fs'
+const base = process.argv[2] || 'http://127.0.0.1:5229'
+const dir = process.env.TRAILER_WORK || '.context/tmp/video'
+mkdirSync(dir + '/panels', { recursive: true })
+const b = await chromium.launch({ channel: 'chrome' })
+const p = await b.newPage({ viewport: { width: 540, height: 1200 }, deviceScaleFactor: 2.25 })
+p.setDefaultTimeout(5000)
+async function screen(view, width = 540) {
+  await p.setViewportSize({ width, height: 1400 })
+  await p.goto(base + '/?view=' + view)
+  await p.waitForSelector('main')
+  await p.addStyleTag({
+    content:
+      '*{animation:none!important;transition:none!important}.dock,.jump{display:none!important}.panel{box-shadow:none!important}body{background:#fff}main{padding-bottom:0}',
+  })
+  await p.evaluate(() => document.fonts.ready)
+}
+async function shot(s, name) {
+  const l = p.locator(s).first()
+  await l.screenshot({ path: dir + '/panels/' + name + '.png', animations: 'disabled' })
+  const box = await l.boundingBox()
+  console.log(name, Math.round(box.width), Math.round(box.height))
+}
+await screen('portfolio', 720)
+await shot('.founder-panel', 'portfolio')
+await p.locator('.founder-tabs button').nth(1).click()
+await shot('.founder-panel', 'profitRank')
+await screen('brief', 520)
+await shot('.founder-hero', 'morning')
+await shot('.founder-panel', 'signals')
+await screen('retention', 570)
+await shot('.retention', 'auto')
+await p.locator('.renewals').click()
+await shot('.retention', 'manual')
+await screen('profit', 620)
+await shot('.bridge', 'bridge')
+await p.locator('aside .nav[title="Claude analysis"]').evaluate((el) => el.click())
+await p.waitForTimeout(250)
+await shot('dialog .answer', 'claude')
+await screen('close', 625)
+await shot('.cl-hero', 'cl1')
+await shot('.cl-recon', 'cltable')
+await p.locator('.cl-hero .btn').first().click()
+await shot('.cl-evidence', 'payout')
+await p.locator('.cl-review .btn.dark').click()
+await shot('.cl-hero.done', 'cl2')
+await screen('inventory', 520)
+await shot('.sp-action', 'stock')
+await shot('.sp-cash', 'cashBefore')
+await p.locator('.sp-toggle').click()
+await shot('.sp-action', 'rush')
+await shot('.sp-cash', 'cash')
+await screen('retail', 540)
+await shot('.sp-velocity', 'velocity')
+await shot('.sp-deductions', 'deductions')
+await screen('overview', 1440)
+await shot('.trend', 'trend')
+await p.setViewportSize({ width: 1440, height: 930 })
+await p.screenshot({ path: dir + '/panels/overview.png' })
+await b.close()

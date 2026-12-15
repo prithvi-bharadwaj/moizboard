@@ -1,0 +1,362 @@
+.cl-work {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+  font-variant-numeric: tabular-nums;
+}
+.cl-hero {
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(112deg, #fff5ea, #fffdfa);
+  border-color: #f4ddc7;
+}
+.cl-hero.done,
+.cl-evidence.done {
+  background: #eff9f5;
+  border-color: #d5ebdf;
+}
+.cl-message {
+  flex: 1;
+}
+.cl-message small {
+  color: #88572c;
+  display: block;
+  font-size: 13px;
+  font-weight: 510;
+}
+.done .cl-message small {
+  color: #11755e;
+}
+.cl-message h2 {
+  font-size: clamp(20px, 2vw, 28px);
+  letter-spacing: -0.8px;
+  margin: 5px 0;
+}
+.cl-message p,
+.cl-footer p,
+.cl-evidence p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #626168;
+}
+.cl-ring {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.cl-ring b {
+  background: #fffaf3;
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 20px;
+  letter-spacing: -0.6px;
+  font-weight: 620;
+}
+.done .cl-ring b {
+  background: #eff9f5;
+}
+.cl-work .btn {
+  min-height: 40px;
+}
+.cl-recon .heading {
+  padding: 20px 24px 8px;
+}
+.cl-stats {
+  padding: 18px 24px 24px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.cl-stats small,
+.cl-stats strong {
+  display: block;
+}
+.cl-stats strong {
+  font-size: clamp(19px, 1.65vw, 26px);
+  font-weight: 610;
+  letter-spacing: -0.75px;
+  margin-top: 6px;
+}
+.cl-stats small,
+.cl-head {
+  font-size: 13px;
+  font-weight: 490;
+  color: #65666b;
+}
+.cl-stats div,
+.cl-grid span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cl-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr 1fr 1fr 1fr 16px;
+  width: 100%;
+  padding: 16px 24px;
+  align-items: center;
+  gap: 8px;
+  text-align: right;
+  border-top: 1px solid #eeedeb;
+}
+button.cl-grid {
+  font-weight: 470;
+  font-size: 14px;
+  min-height: 60px;
+}
+.cl-grid span:first-child {
+  text-align: left;
+}
+.cl-grid > svg {
+  color: #86868b;
+}
+.cl-head {
+  background: #fafaf9;
+  padding-block: 12px;
+}
+.cl-source,
+.cl-matched,
+.cl-warning,
+.cl-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.cl-source {
+  gap: 10px;
+}
+.cl-matched,
+.cl-warning,
+.cl-pending {
+  font-size: 13px;
+  font-weight: 520;
+}
+.cl-pending {
+  color: #7a7771;
+}
+.cl-matched {
+  color: #11775d;
+}
+.cl-flag {
+  background: #fffbf5;
+}
+.cl-warning {
+  background: #fff0de;
+  padding: 4px 8px;
+  border-radius: 7px;
+  color: #ab4914;
+}
+.cl-footer {
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-top: 1px solid #eeedeb;
+}
+.cl-footer p {
+  font-size: 13px;
+  max-width: 860px;
+}
+.cl-reset {
+  color: #615e59;
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 13px;
+  min-height: 40px;
+}
+.cl-review dl {
+  margin: 0;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.cl-review dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+}
+.cl-review dd {
+  margin: 0;
+  letter-spacing: -0.2px;
+  font-weight: 540;
+}
+.cl-review .cl-total {
+  border-top: 1px solid #eae9e6;
+  margin-top: 6px;
+  padding-top: 10px;
+  font-weight: 550;
+}
+.cl-evidence {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid #f4ddc7;
+  background: #fff8ef;
+  border-radius: 10px;
+}
+.cl-evidence b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+.cl-review .cl-evidence p {
+  margin: 7px 0 0;
+  font-size: 13px;
+}
+.cl-review .btn {
+  margin-top: 12px;
+  width: 100%;
+  min-height: 44px;
+  font-size: 14px;
+}
+.cl-review label {
+  display: block;
+  font-size: 14px;
+}
+.cl-review input {
+  width: 100%;
+  font-size: 16px;
+  margin: 6px 0 12px;
+}
+@media (hover: hover) and (pointer: fine) {
+  button.cl-grid:hover {
+    background: #f8f7f4;
+  }
+  .cl-reset:hover {
+    color: #c34c17;
+  }
+}
+@media (max-width: 1160px) {
+  .cl-grid {
+    grid-template-columns: 1.25fr 1fr 1fr 1fr 1fr 16px;
+    padding-inline: 17px;
+  }
+  .cl-grid > span:nth-child(4) {
+    display: none;
+  }
+  .cl-hero,
+  .cl-stats,
+  .cl-footer,
+  .cl-recon .heading {
+    padding-inline: 17px;
+  }
+}
+@media (max-width: 780px) {
+  .cl-hero {
+    gap: 12px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    padding-block: 18px;
+  }
+  .cl-hero .btn {
+    grid-column: 1/-1;
+  }
+  .cl-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .cl-message h2 {
+    font-size: 19px;
+  }
+  .cl-hero .btn,
+  .cl-recon .btn {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .cl-ring {
+    width: 62px;
+    height: 62px;
+  }
+  .cl-ring b {
+    width: 52px;
+    height: 52px;
+    font-size: 17px;
+  }
+  .cl-grid {
+    grid-template-columns: 1.2fr 1fr 1fr 15px;
+    padding-inline: 14px;
+    gap: 6px;
+  }
+  .cl-grid > span:nth-child(2),
+  .cl-grid > span:nth-child(5) {
+    display: none;
+  }
+  .cl-source {
+    gap: 6px;
+  }
+  .cl-footer {
+    align-items: start;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .cl-footer .cl-reset {
+    margin: 0;
+  }
+  .cl-matched,
+  .cl-warning {
+    font-size: 12px;
+  }
+  .cl-matched {
+    gap: 3px;
+  }
+  .cl-warning {
+    padding: 4px;
+  }
+  .cl-recon .heading {
+    padding-block: 13px 0;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 400px) {
+  .cl-hero {
+    grid-template-columns: 1fr;
+  }
+  .cl-ring,
+  .cl-matched svg {
+    display: none;
+  }
+  .cl-stats {
+    gap: 14px 9px;
+  }
+  .cl-stats strong {
+    font-size: 18px;
+  }
+  .cl-grid {
+    padding-inline: 11px;
+    grid-template-columns: 1.25fr 1fr 1fr 14px;
+    gap: 4px;
+  }
+  .cl-source .logo {
+    width: 16px;
+    height: 16px;
+  }
+  .cl-recon .btn {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .cl-message h2 {
+    font-size: 22px;
+  }
+}
+
+.cl-recon .heading {
+  flex-wrap: wrap;
+}
+.cl-import {
+  margin-left: auto;
+}
+@media (max-width: 580px) {
+  .cl-recon .heading:has(.cl-import) h2 {
+    width: 100%;
+  }
+  .cl-import {
+    margin-left: 0;
+  }
+}
