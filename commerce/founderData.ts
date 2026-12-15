@@ -1,51 +1,46 @@
 import { demo, demoMonth, groups, offset, totals, type Row } from './data'
 
 export const brands = [
-  { id: 'latherfield', name: 'Latherfield' },
-  { id: 'cedarvale', name: 'Cedarvale' },
-  { id: 'solmere', name: 'Solmere' },
+  { id: 'native', name: 'Native' },
+  { id: 'caskers', name: 'Caskers' },
 ]
 
-// Keep the same calendar and channel schema across the fictional businesses.
+// Keep the same calendar and channel schema for these two fictional scenarios.
 // Brand-specific basket sizes, channel mix and acquisition costs drive the differences.
 export function brandRows(month: string, id: string): Row[] {
   const rows = demo(month)
-  if (id === 'latherfield') return rows
-  const cedar = id === 'cedarvale'
-  if (!cedar && id !== 'solmere') throw new Error('Unknown demo brand')
+  if (id === 'native') return rows
+  if (id !== 'caskers') throw new Error('Unknown demo brand')
   const promo = month === demoMonth
   const base = totals(rows).sales
   const target = promo
-    ? cedar
-      ? 834600
-      : 491800
+    ? 834600
     : month === offset(demoMonth, -1)
-      ? cedar
-        ? 621700
-        : 512900
-      : Math.round((cedar ? 615000 : 478000) * (1 + 0.09 * Math.sin(+month.slice(5) + (cedar ? 2 : 0))))
+      ? 621700
+      : Math.round(615000 * (1 + 0.09 * Math.sin(+month.slice(5) + 2)))
   const days = Array.from(new Set(rows.map((row) => row.date)))
   const weights = days.map((date, i) => {
-    const wave = Math.sin(i * (cedar ? 1.33 : 0.9))
+    const wave = Math.sin(i * 1.33)
     const proportion = totals(rows.filter((row) => row.date === date)).sales / base
-    return (cedar ? 0.66 : 0.25) * proportion + ((cedar ? 0.34 : 0.75) + wave * 0.16) / days.length
+    return 0.66 * proportion + (0.34 + wave * 0.16) / days.length
   })
   const totalWeight = weights.reduce((sum, x) => sum + x, 0)
-  const channels = ['Shopify', 'Amazon', 'TikTok Shop', 'Wholesale']
-  const share = cedar ? [0.35, 0.21, 0.31, 0.13] : [0.58, 0.13, 0.06, 0.23]
+  const channels = ['Caskers.com', 'Gift orders', 'Corporate', 'Wholesale']
+  const share = [0.55, 0.17, 0.15, 0.13]
   const result: Row[] = []
   let remaining = target
   days.forEach((date, i) => {
-    const sales = i === days.length - 1 ? remaining : Math.round((target * weights[i]) / totalWeight)
+    const sales =
+      i === days.length - 1 ? remaining : Math.round((target * weights[i]) / totalWeight)
     remaining -= sales
     let unassigned = sales
     channels.forEach((source, j) => {
       const wave = Math.cos((i + 2) * (j + 1))
       const net = j === 3 ? unassigned : Math.round(sales * (share[j] + wave * 0.013))
       unassigned -= net
-      const discounts = Math.round(net * ((cedar && promo ? 0.14 : 0.04) + wave * 0.014))
-      const refunds = Math.round(net * ((cedar ? 0.05 : 0.021) + wave * 0.01))
-      const orders = Math.round(net / (j === 3 ? 500 : (cedar ? 56 : 87) + wave * 5))
+      const discounts = Math.round(net * ((promo ? 0.14 : 0.04) + wave * 0.014))
+      const refunds = Math.round(net * (0.05 + wave * 0.01))
+      const orders = Math.round(net / (j === 3 ? 500 : 96 + wave * 5))
       result.push({
         date,
         source,
@@ -53,21 +48,21 @@ export function brandRows(month: string, id: string): Row[] {
         discounts,
         refunds,
         orders,
-        cogs: Math.round(net * ((cedar ? 0.36 : 0.31) + (j === 3 ? 0.09 : 0) + wave * 0.012)),
-        fulfillment: Math.round(orders * (cedar ? 5.75 : 6.5)),
-        fees: Math.round(net * [0.03, 0.12, 0.06, 0.01][j]),
+        cogs: Math.round(net * (0.42 + (j === 3 ? 0.09 : 0) + wave * 0.012)),
+        fulfillment: Math.round(orders * 9.5),
+        fees: Math.round(net * [0.03, 0.03, 0.02, 0.01][j]),
       })
     })
-    const ads = (sales * 0.65 + (target / days.length) * 0.35) * (cedar ? (promo ? 0.31 : 0.22) : 0.18)
-    ;['Meta Ads', 'Google Ads', 'TikTok Ads'].forEach((source, j) => {
-      const mix = cedar ? [0.38, 0.17, 0.45] : [0.56, 0.36, 0.08]
+    const ads = (sales * 0.65 + (target / days.length) * 0.35) * (promo ? 0.31 : 0.22)
+    ;['Meta Ads', 'Google Ads'].forEach((source, j) => {
+      const mix = [0.38, 0.62]
       result.push({ date, source, ads: Math.round(ads * mix[j]) })
     })
     result.push({
       date,
       source: 'QuickBooks',
-      overhead: Math.round((cedar ? 71500 : 60500) / days.length),
-      tax: Math.round(sales * (cedar ? 0.02 : 0.05)),
+      overhead: Math.round(71500 / days.length),
+      tax: Math.round(sales * 0.02),
     })
   })
   return result
@@ -145,7 +140,9 @@ export function dailyFor(rows: Row[], before: Row[], date: string, comparison: C
   const channels = Array.from(new Set([...currentGroups, ...baselineGroups].map((r) => r.source)))
     .map((source) => {
       const sales = currentGroups.find((c) => c.source === source)?.sales ?? 0
-      const average = count ? (baselineGroups.find((c) => c.source === source)?.sales ?? 0) / count : 0
+      const average = count
+        ? (baselineGroups.find((c) => c.source === source)?.sales ?? 0) / count
+        : 0
       return { source, sales, average, delta: sales - average }
     })
     .filter((row) => row.sales || row.average)

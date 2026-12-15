@@ -88,6 +88,8 @@ test('mobile gap review, evidence, close export and reset', async ({ page }) => 
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Export close' }).click()
   expect((await download).suggestedFilename()).toContain('close-2026-11.csv')
+  await expect(page.locator('.cl-exported')).toContainText('CSV exported')
   await page.getByRole('button', { name: 'Reset demo' }).click()
+  await expect(page.locator('.cl-exported')).toHaveCount(0)
   await expect(page.locator('.cl-message')).toContainText('7 of 8')
 })

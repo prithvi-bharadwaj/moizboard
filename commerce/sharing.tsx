@@ -45,6 +45,9 @@ export function readRoute() {
     auto: query.get('auto') !== 'off',
     metric: metric === 'orders' || metric === 'profit' || metric === 'aov' ? metric : 'sales',
     filter: [
+      'Caskers.com',
+      'Gift orders',
+      'Corporate',
       'Shopify',
       'Amazon',
       'TikTok Shop',
@@ -65,7 +68,7 @@ export function ShareView({ page, month }: { page: string; month: string }) {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
         await navigator.share({
           title: 'Daybook · ' + page,
-          text: monthName(month) + ' · Fictional commerce demo',
+          text: monthName(month) + ' · Demo with fictional data',
           url,
         })
       } else {
@@ -134,7 +137,7 @@ export function RecordedClaude({ close, go }: { close: () => void; go: (page: st
   const answer = responses[index]
   return (
     <Dialog title="Claude analysis" drawer close={close}>
-      <small>November 2026 · Recorded demo</small>
+      <small>Native · November 2026 · Recorded demo</small>
       <div className="conversation">
         {responses.map((r, i) => (
           <button key={i} className="prompt" aria-pressed={index === i} onClick={() => setIndex(i)}>
@@ -154,8 +157,8 @@ export function RecordedClaude({ close, go }: { close: () => void; go: (page: st
         </div>
       </div>
       <small>
-        Generated with Claude from fictional data and edited for clarity. Live chat is available in the
-        connected app.
+        Generated with Claude from fictional data and edited for clarity. Live chat is available in
+        the connected app.
       </small>
     </Dialog>
   )

@@ -1,8 +1,8 @@
 # Daybook
 
-[Public dashboard](https://moiz.prithvibharadwaj.com) · [Watch the 38-second trailer](https://moiz.prithvibharadwaj.com/?watch=1) · [Vertical video](https://moiz.prithvibharadwaj.com/daybook-vertical.mp4)
+[Public dashboard](https://moiz.prithvibharadwaj.com) · [Watch the walkthrough](https://moiz.prithvibharadwaj.com/?watch=1) · [Vertical video](https://moiz.prithvibharadwaj.com/daybook-vertical.mp4)
 
-Daybook is a USD reporting app. The public demo ships three fictional brands and prerecorded Claude analyses. The local server supports private imports and live Claude requests.
+Daybook is a USD reporting app. The public demo ships fictional numbers for Native and Caskers and prerecorded Claude analyses. The local server supports private imports and live Claude requests.
 
 From the repository root with Node 22.14 or later, run `npm ci` if dependencies are missing, then `npm run commerce`. Open http://127.0.0.1:5178. Use the URL printed by Vite if the port is occupied.
 
@@ -57,7 +57,7 @@ Brand marks from [SVGL](https://svgl.app/) and [Simple Icons](https://simpleicon
 
 ## Public demo
 
-[Open Daybook](https://moiz.prithvibharadwaj.com) for the fictional Latherfield workspace. This is a separate static build with sample data and three recorded, edited Claude analyses. It ships no account credentials, personal portrait, import workflow or live Claude endpoint.
+[Open Daybook](https://moiz.prithvibharadwaj.com) for the Native and Caskers demo with fictional figures. This is a separate static build with sample data and three recorded, edited Claude analyses. It ships no account credentials, personal portrait, import workflow or live Claude endpoint.
 
 Build from the root with `DAYBOOK_ORIGIN=https://moiz.prithvibharadwaj.com npm run showcase:commerce` and serve only `commerce/dist/showcase` at the root of the demo host. Use the production origin for absolute social preview links. Run this after any regular builds because those clear the output folder. Share uses the phone share sheet when available and copies a URL on desktop. Shared URLs encode view choices only. Example paths include `/?view=retention&auto=off`, `/?view=profit` and `/?view=marketing&spend=20`.
 

@@ -211,7 +211,21 @@ function App() {
     if (readRoute().page !== page) history.pushState(null, '', url)
     else history.replaceState(null, '', url)
     document.title = 'Daybook · ' + page + ' · ' + store + ' demo'
-  }, [page, month, days, auto, metric, filter, scenario, index, weekly, compare, brand, modal, store])
+  }, [
+    page,
+    month,
+    days,
+    auto,
+    metric,
+    filter,
+    scenario,
+    index,
+    weekly,
+    compare,
+    brand,
+    modal,
+    store,
+  ])
   useEffect(() => {
     if (!portable)
       api('status')
@@ -257,7 +271,9 @@ function App() {
   }, [saved, sample, month, prev, brand, page, stores])
   const { rows, before } = report
   const current = totals(rows)
-  const missing = [...costs].filter((k) => !rows.some((r) => r[k] !== undefined)).map((k) => labels[k])
+  const missing = [...costs]
+    .filter((k) => !rows.some((r) => r[k] !== undefined))
+    .map((k) => labels[k])
   const exportPL = () => {
     const older = totals(before)
     const csv = [
@@ -356,13 +372,13 @@ function App() {
         {hasTrailer && (
           <button
             className="nav watch"
-            title="Watch trailer"
+            title="Watch walkthrough"
             onClick={() => {
               setMenu(false)
               setModal('Trailer')
             }}
           >
-            <Play /> <span>Watch trailer</span>
+            <Play /> <span>Watch walkthrough</span>
           </button>
         )}
         {!showcase && nav(5)}
@@ -392,9 +408,16 @@ function App() {
             <Menu />
           </button>
           <h1>{page}</h1>
-          <button className="badge" onClick={() => setModal(showcase ? 'About Daybook' : 'Workspace')}>
+          <button
+            className="badge"
+            onClick={() => setModal(showcase ? 'About Daybook' : 'Workspace')}
+          >
             <i />
-            {sample ? (page === 'Portfolio' ? 'Demo data' : store + ' · Demo') : 'Imported'}
+            {sample
+              ? page === 'Portfolio'
+                ? 'Sample data'
+                : store + ' · Sample data'
+              : 'Imported'}
           </button>
           {!integrations && !settings && (
             <div className="actions">
@@ -432,7 +455,7 @@ function App() {
             {hasTrailer && (
               <button onClick={() => setModal('Trailer')}>
                 <Play size={16} />
-                Watch 38s
+                Watch demo
               </button>
             )}
             {[8, 10, 11, 12, 9].map((i) => {
@@ -716,12 +739,12 @@ function App() {
               <>
                 <p>
                   {showcase
-                    ? 'All three brands and their results are fictional. This public demo uses sample data only and has no live account connections.'
+                    ? 'Native and Caskers are used as examples. All figures are fictional. This independent demo has no connection to either company or its accounts.'
                     : 'Daybook brings monthly sales and expenses into one USD statement. Demo brands use fictional results.'}
                 </p>
                 <p>
-                  Select a metric to update the chart. Toggle the dashed series to hide the prior month.
-                  Open a channel to see costs assigned to it.
+                  Select a metric to update the chart. Toggle the dashed series to hide the prior
+                  month. Open a channel to see costs assigned to it.
                 </p>
                 <p>
                   {showcase

@@ -42,7 +42,9 @@ function Cash({ plan, month }: { plan: ReturnType<typeof forecast>; month: strin
   const line = plan.balances.map((v, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(v)).join(' ')
   const point = (e: React.PointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()
-    setDay(Math.max(1, Math.min(horizon, Math.round(((e.clientX - rect.left) / rect.width) * horizon))))
+    setDay(
+      Math.max(1, Math.min(horizon, Math.round(((e.clientX - rect.left) / rect.width) * horizon))),
+    )
   }
   return (
     <section className="sp-cash panel">
@@ -90,7 +92,9 @@ function Cash({ plan, month }: { plan: ReturnType<typeof forecast>; month: strin
           />
         ))}
         <path d={line + 'L500 148H0Z'} fill={'url(#' + id + ')'} />
-        {min < 0 && <line x1="0" x2="500" y1={y(0)} y2={y(0)} stroke="#d7462e" strokeDasharray="5 4" />}
+        {min < 0 && (
+          <line x1="0" x2="500" y1={y(0)} y2={y(0)} stroke="#d7462e" strokeDasharray="5 4" />
+        )}
         <path
           d={line}
           stroke="#138b72"
@@ -163,8 +167,9 @@ function StockForm({
         }}
       >
         <p>
-          Enter every product in the sales mix. Use remaining stock at month end, landed cost per unit
-          and average units sold per day. The model supports suppliers delivering in 1–365 days.
+          Enter every product in the sales mix. Use remaining stock at month end, landed cost per
+          unit and average units sold per day. The model supports suppliers delivering in 1–365
+          days.
         </p>
         <label>
           Opening cash ($)
@@ -181,7 +186,13 @@ function StockForm({
             <legend>Product {i + 1}</legend>
             <label>
               Product
-              <input name={'name' + i} required pattern=".*\S.*" maxLength={36} defaultValue={r.name} />
+              <input
+                name={'name' + i}
+                required
+                pattern=".*\S.*"
+                maxLength={36}
+                defaultValue={r.name}
+              />
             </label>
             {(
               [
@@ -239,9 +250,7 @@ export function Inventory(props: Props) {
 
 function Planner({ report: { month, rows }, sample, brand }: Props) {
   const [stock, setStock] = useState(() => (sample ? sampleStock(rows, month, brand) : []))
-  const [opening, setOpening] = useState(
-    sample ? (brand === 'cedarvale' ? 245000 : brand === 'solmere' ? 159000 : 385000) : 0,
-  )
+  const [opening, setOpening] = useState(sample ? (brand === 'caskers' ? 245000 : 385000) : 0)
   const [demand, setDemand] = useState(0)
   const [rush, setRush] = useState(false)
   const setup = (
@@ -281,7 +290,8 @@ function Planner({ report: { month, rows }, sample, brand }: Props) {
           [
             'Lowest cash',
             money(plan.low.value),
-            date(plan.low.day) + (plan.low.value < 0 ? ' · funding gap' : ' · includes PO payments'),
+            date(plan.low.day) +
+              (plan.low.value < 0 ? ' · funding gap' : ' · includes PO payments'),
           ],
         ]}
       />
@@ -372,8 +382,8 @@ function Planner({ report: { month, rows }, sample, brand }: Props) {
               <ChevronRight size={16} />
             </summary>
             <p>
-              {count(p.onHand)} units on hand · {money(p.value)} at cost · {p.lead}-day standard lead
-              time
+              {count(p.onHand)} units on hand · {money(p.value)} at cost · {p.lead}-day standard
+              lead time
             </p>
             {p.orders.map((o) => (
               <div className="sp-line" key={o.arrival}>
@@ -390,11 +400,12 @@ function Planner({ report: { month, rows }, sample, brand }: Props) {
       {setup}
       <p className="sp-fine">
         {sample ? 'Simulated opening stock, cash and lead times. ' : ''}Starts {date(0)} with{' '}
-        {money(opening)}. Each PO is paid upfront when cover reaches lead time plus seven days. Orders
-        restore at least 35 days of cover on receipt. Expediting applies only to first orders facing
-        shortages with lead times over seven days. Net receipts after fulfillment and fees follow unit
-        demand weighted by cost. Ads, overhead and taxes stay at {monthName(month, true)}’s daily pace.
-        No collection delays or existing open orders. Changes last until you leave this report.
+        {money(opening)}. Each PO is paid upfront when cover reaches lead time plus seven days.
+        Orders restore at least 35 days of cover on receipt. Expediting applies only to first orders
+        facing shortages with lead times over seven days. Net receipts after fulfillment and fees
+        follow unit demand weighted by cost. Ads, overhead and taxes stay at{' '}
+        {monthName(month, true)}’s daily pace. No collection delays or existing open orders. Changes
+        last until you leave this report.
       </p>
     </div>
   )
@@ -430,13 +441,13 @@ function RetailReport({ report: { rows, month }, sample, brand }: Props) {
       <div className="sp-selector">
         <label>
           <Store size={17} />
-          {sample ? 'Retailer' : 'Wholesale source'}
+          {sample ? 'Region' : 'Wholesale source'}
           <select
             value={selection}
-            aria-label="Retailer"
+            aria-label={sample ? 'Region' : 'Retailer'}
             onChange={(e) => select(Number(e.target.value))}
           >
-            {sample && <option value={-1}>All retailers</option>}
+            {sample && <option value={-1}>All regions</option>}
             {accounts.map((a, i) => (
               <option key={a.name} value={i}>
                 {a.name}
@@ -444,7 +455,9 @@ function RetailReport({ report: { rows, month }, sample, brand }: Props) {
             ))}
           </select>
         </label>
-        <span>{sample ? 'Simulated accounts · Wholesale P&L' : 'Choose a wholesale sales source'}</span>
+        <span>
+          {sample ? 'Simulated regions · Wholesale P&L' : 'Choose a wholesale sales source'}
+        </span>
       </div>
       <Figures
         items={[
@@ -471,7 +484,11 @@ function RetailReport({ report: { rows, month }, sample, brand }: Props) {
             setAccounts(
               accounts.map((a, i) =>
                 i === selection
-                  ? { ...a, stores: Number(values.get('stores')), units: Number(values.get('units')) }
+                  ? {
+                      ...a,
+                      stores: Number(values.get('stores')),
+                      units: Number(values.get('units')),
+                    }
                   : a,
               ),
             )
@@ -491,7 +508,12 @@ function RetailReport({ report: { rows, month }, sample, brand }: Props) {
       <div className="sp-grid">
         <section className="panel sp-velocity">
           <h2>Sales velocity</h2>
-          <p>Units sold per active store per week. Select a retailer to check its margin.</p>
+          <p>
+            Units sold per active store per week.{' '}
+            {sample
+              ? 'Select a region to check its margin.'
+              : 'Select a retailer to check its margin.'}
+          </p>
           {accounts.map((a, i) => (
             <button
               key={a.name}
@@ -517,11 +539,14 @@ function RetailReport({ report: { rows, month }, sample, brand }: Props) {
             {data.gross
               ? margin((data.deductions / data.gross) * 100) + ' of gross invoices'
               : 'No gross invoices'}{' '}
-            · {selected?.name || 'All retailers'}
+            · {selected?.name || 'All regions'}
           </p>
           <div className="sp-stack">
             {[data.discounts, data.refunds, data.fees].map((n, i) => (
-              <i key={i} style={{ width: data.deductions ? (n * 100) / data.deductions + '%' : 0 }} />
+              <i
+                key={i}
+                style={{ width: data.deductions ? (n * 100) / data.deductions + '%' : 0 }}
+              />
             ))}
           </div>
           {(
@@ -562,7 +587,7 @@ function RetailReport({ report: { rows, month }, sample, brand }: Props) {
       </section>
       <p className="sp-fine">
         {sample
-          ? 'Store counts, point-of-sale units and retailer allocations are simulated. Their financial totals reconcile to Wholesale.'
+          ? 'Store counts, point-of-sale units and regional allocations are simulated. Their financial totals reconcile to Wholesale.'
           : 'Use separate source names for each retailer and enter point-of-sale units. Unreported costs count as zero. Store inputs last until you leave this report.'}{' '}
         Net sales already exclude discounts and returns. Fees, product cost, fulfillment and direct
         advertising are deducted once in contribution. Velocity assumes all stores traded throughout{' '}

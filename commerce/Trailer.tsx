@@ -18,13 +18,13 @@ export function Trailer({ close }: { close: () => void }) {
     <dialog
       ref={ref}
       className="screening"
-      aria-label="Daybook trailer"
+      aria-label="Daybook walkthrough"
       onCancel={close}
       onClick={(e) => {
         if (e.target === ref.current) close()
       }}
     >
-      <button className="icon" aria-label="Close trailer" onClick={close}>
+      <button className="icon" aria-label="Close walkthrough" onClick={close}>
         <X />
       </button>
       <video
@@ -46,7 +46,7 @@ export function Trailer({ close }: { close: () => void }) {
           onClick={() => video.current?.play().catch(() => setStarted(true))}
         >
           <span>
-            <Play size={18} fill="currentColor" /> Play trailer · 38s
+            <Play size={18} fill="currentColor" /> Play walkthrough
           </span>
         </button>
       )}

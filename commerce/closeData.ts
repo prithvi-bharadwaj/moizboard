@@ -46,11 +46,11 @@ function demoPending(source: string, month: string) {
   return Math.round(base * (1 + Number(month.slice(5)) / 60)) * 100
 }
 
-export function sampleInputs(channel: Channel, month: string, brand = 'latherfield'): Balances {
+export function sampleInputs(channel: Channel, month: string, brand = 'native'): Balances {
   const opening = demoPending(channel.source, offset(month, -1))
   const ending = demoPending(channel.source, month)
   const missing =
-    brand === 'latherfield' && month === demoMonth && channel.source === 'Amazon' ? latePayment : 0
+    brand === 'native' && month === demoMonth && channel.source === 'Amazon' ? latePayment : 0
   return {
     ledger: channel.sales,
     withheld: channel.fees,

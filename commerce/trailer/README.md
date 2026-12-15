@@ -1,9 +1,8 @@
-# Daybook cuts
+# Recording the Daybook walkthrough
 
-The 38.4-second desktop and phone MP4s share an original synthesized score at 150 BPM and an English Kokoro narration. Each 30 fps edit renders its own composition. English captions are in daybook.vtt. Numbers and dashboard panels come from the fictional November report.
+The phone and desktop edits each run 39.7 seconds. The script opens the portfolio in Chrome and runs the same workflow in two layouts. It captures browser frames, scroll positions, pointer coordinates and the actual exported reconciliation. The renderer adds the pointer, tap feedback, camera moves, narration and captions. The example reports use Native and Caskers as labels. Every figure is fictional.
 
-For a repeat render on macOS, work from the repository root. Create .context/tmp/audio and .context/tmp/video. Install @napi-rs/canvas 1.2.1 with npm in the video folder. Place the Anton Regular and Inter variable TTFs from [Google Fonts](https://github.com/google/fonts) in .context/tmp as Anton.ttf and Inter.ttf. The editor uses Menlo for labels.
-
-1. Run npm run build and serve commerce/dist/showcase on loopback port 5229. Run `node commerce/trailer/capture.mjs` for the panels.
-2. In the audio folder use Python 3.12 with kokoro-onnx 0.6.1, scipy, soundfile and numpy. Place [Kokoro v1.0 model files](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) kokoro-v1.0.int8.onnx and voices-v1.0.bin there as kokoro.onnx and voices.bin. Run narrate.py followed by score.py from that directory. Remove cached WAVs when changing the script. FFmpeg with libx264 must be on PATH.
-3. From the root, run `TRAILER_URL=moiz.prithvibharadwaj.com node commerce/trailer/render.mjs` then repeat with `--vertical`. Add `--preview` to review keyframes without encoding. Copy both finished MP4s from .context/tmp/video into commerce/trailer and rebuild the public site.
+1. Run `npm ci` in the standalone repository and `npm run build`. Serve `commerce/dist/showcase` on loopback port 5229. Install Chrome and FFmpeg with libx264.
+2. From the repository root, run `node commerce/trailer/capture.mjs`. This writes the captures and export files in `.context/tmp/video`. Install @napi-rs/canvas 1.2.1 in that directory and put the Inter variable TTF from [Google Fonts](https://fonts.google.com/specimen/Inter) in `.context/tmp/Inter.ttf`.
+3. In `.context/tmp/audio` use Python 3.12 with kokoro-onnx 0.6.1, scipy, soundfile and numpy. Place [Kokoro v1.0 model files](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) kokoro-v1.0.int8.onnx and voices-v1.0.bin there as kokoro.onnx and voices.bin. Run `python ../../../commerce/trailer/narrate.py` followed by `python ../../../commerce/trailer/score.py`. The narration uses the am_michael synthetic voice.
+4. From the root, run `node commerce/trailer/render.mjs` then repeat with `--vertical`. Add `--preview` to review frames without encoding. Copy both MP4 and JPG pairs from `.context/tmp/video` into `commerce/trailer` and rebuild.

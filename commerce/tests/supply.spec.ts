@@ -90,7 +90,7 @@ test('Inventory and retail scenarios fit a phone and recalculate when edited', a
   await page.getByLabel('Open menu').click()
   await page.getByTitle('Retail', { exact: true }).click()
   await expect(page.locator('.sp-stats')).toContainText('$102,374')
-  await page.getByRole('button', { name: /Juniper/ }).click()
+  await page.getByRole('button', { name: /Midwest/ }).click()
   await expect(page.locator('.sp-stats')).toContainText('54.4%')
   await page.getByRole('slider', { name: 'Trade discount reduction' }).fill('0')
   await expect(page.locator('.sp-result')).toContainText('+$0')

@@ -88,7 +88,10 @@ export function Briefing({ report, sample, go, brand, imported }: FounderProps) 
   const name = sample
     ? brands.find((b) => b.id === brand)?.name || 'Demo'
     : imported?.find((b) => b.id === brand)?.name || 'Imported data'
-  const days = dates.map((day) => ({ day, profit: totals(rows.filter((r) => r.date === day)).profit }))
+  const days = dates.map((day) => ({
+    day,
+    profit: totals(rows.filter((r) => r.date === day)).profit,
+  }))
   const maximum = Math.max(0, ...days.map((d) => d.profit)),
     minimum = Math.min(0, ...days.map((d) => d.profit))
   const scale = maximum - minimum || 1
@@ -150,13 +153,7 @@ export function Briefing({ report, sample, go, brand, imported }: FounderProps) 
       page: 'Sales channels',
       alert: top.delta < 0,
     })
-  if (
-    compared &&
-    prior.orders &&
-    now.orders >= prior.orders * 1.25 &&
-    sample &&
-    brand === 'latherfield'
-  )
+  if (compared && prior.orders && now.orders >= prior.orders * 1.25 && sample && brand === 'native')
     signals.push({
       title: 'Order volume rose ' + rate(pct(now.orders, prior.orders)!),
       text:
@@ -210,7 +207,11 @@ export function Briefing({ report, sample, go, brand, imported }: FounderProps) 
           <label>
             <CalendarDays size={16} />
             {dateLabel(date)}
-            <select aria-label="Brief date" value={date} onChange={(e) => setPicked(e.target.value)}>
+            <select
+              aria-label="Brief date"
+              value={date}
+              onChange={(e) => setPicked(e.target.value)}
+            >
               {dates.map((d) => (
                 <option key={d} value={d}>
                   {dateLabel(d)}
@@ -335,7 +336,9 @@ export function Briefing({ report, sample, go, brand, imported }: FounderProps) 
           {!channels.length && <p>No sales posted for this day.</p>}
           <p>
             {compared
-              ? 'Daily average across ' + baseline.map((d) => dateLabel(d).slice(5)).join(', ') + '.'
+              ? 'Daily average across ' +
+                baseline.map((d) => dateLabel(d).slice(5)).join(', ') +
+                '.'
               : 'No earlier records in this range.'}
             {baseline.length < expected ? ' Missing dates are excluded.' : ''}
           </p>
@@ -343,8 +346,8 @@ export function Briefing({ report, sample, go, brand, imported }: FounderProps) 
       </div>
       {!sample && (
         <p className="note">
-          These figures include costs on their recorded dates. Month-end expenses can distort individual
-          days. Missing amounts count as zero.
+          These figures include costs on their recorded dates. Month-end expenses can distort
+          individual days. Missing amounts count as zero.
         </p>
       )}
     </div>
@@ -409,15 +412,15 @@ export function Portfolio({ report, go, brand, setBrand, sample, imported }: Fou
       <div className="founder-tools">
         <h2>
           {sample
-            ? 'All ' + brands.length + ' brands'
+            ? 'Both brands · Fictional data'
             : reportingCount + ' of ' + byBrand.length + ' stores reporting'}
         </h2>
         <span className="founder-context">{monthName(report.month)} · USD</span>
       </div>
       {!sample && (
         <p className="note">
-          Preliminary totals include recorded entries for {monthName(report.month)}. Missing costs count
-          as zero.{' '}
+          Preliminary totals include recorded entries for {monthName(report.month)}. Missing costs
+          count as zero.{' '}
           {comparable
             ? ''
             : 'Overall changes require matching stores with positive sales in both months.'}
@@ -468,7 +471,9 @@ export function Portfolio({ report, go, brand, setBrand, sample, imported }: Fou
                   }}
                 />
                 <i
-                  style={{ width: showPrior ? (Math.abs(b.prior[metric]) / limit) * 100 + '%' : '0' }}
+                  style={{
+                    width: showPrior ? (Math.abs(b.prior[metric]) / limit) * 100 + '%' : '0',
+                  }}
                 />
               </span>
               <span className="founder-numbers">
@@ -511,7 +516,7 @@ export function Portfolio({ report, go, brand, setBrand, sample, imported }: Fou
       <p className="note">
         Select a metric to rank brands, then open a row to explore its results.{' '}
         {sample
-          ? 'The portfolio sums all three fictional stores.'
+          ? 'Native and Caskers are examples. All figures are fictional.'
           : 'A dash means no records or insufficient sales data for that metric.'}{' '}
         Net margin divides total net profit by total net sales.
       </p>

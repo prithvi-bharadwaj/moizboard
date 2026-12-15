@@ -2,16 +2,16 @@ import { test, expect } from '@playwright/test'
 import { demo, totals } from '../data'
 import { brandRows, portfolioFor, dailyFor } from '../founderData'
 
-test('portfolio reconciles all three stores and uses sales-weighted margin', () => {
+test('portfolio reconciles both stores and uses sales-weighted margin', () => {
   const { byBrand, now, prior } = portfolioFor('2026-11')
-  expect(brandRows('2026-11', 'latherfield')).toEqual(demo('2026-11'))
+  expect(brandRows('2026-11', 'native')).toEqual(demo('2026-11'))
   expect(now).toEqual(totals(byBrand.flatMap((b) => b.rows)))
   expect(prior).toEqual(totals(byBrand.flatMap((b) => b.before)))
-  expect(now).toMatchObject({ profit: 347551, sales: 2611032 })
-  expect(now.margin).toBeCloseTo((100 * 347551) / 2611032, 6)
-  const cedar = byBrand.find((b) => b.id === 'cedarvale')!
-  expect(cedar.now.sales).toBeGreaterThan(cedar.prior.sales)
-  expect(cedar.now.profit - cedar.prior.profit).toBe(-23740)
+  expect(now).toMatchObject({ profit: 217924, sales: 2119232 })
+  expect(now.margin).toBeCloseTo((100 * 217924) / 2119232, 6)
+  const caskers = byBrand.find((b) => b.id === 'caskers')!
+  expect(caskers.now.sales).toBeGreaterThan(caskers.prior.sales)
+  expect(caskers.now.profit - caskers.prior.profit).toBe(-29583)
 })
 
 test('daily baseline uses previous matching weekdays across month boundaries and skips missing records', () => {
@@ -46,12 +46,12 @@ test('brief exposes anomalies and historical figures, portfolio changes the sele
   await expect(page.getByLabel('Brief date')).toHaveValue('2026-11-26')
   await page.getByTitle('Portfolio', { exact: true }).click()
   await page.locator('.founder-tabs').getByText('Net margin').click()
-  await expect(page.locator('.founder-rank').first()).toContainText('Solmere')
+  await expect(page.locator('.founder-rank').first()).toContainText('Native')
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   }
-  await page.getByLabel('Open Cedarvale overview').click()
+  await page.getByLabel('Open Caskers overview').click()
   await expect(page.locator('.kpi strong').first()).toHaveText('$834,600')
 })
 
@@ -79,7 +79,11 @@ test('zero net sales or unreported sales cannot produce margin comparisons', () 
   const october = { date: '2026-10-07', source: 'Shopify', gross: 200 }
   const partial = portfolioFor('2026-11', [
     { id: 'one', name: 'Alpha', rows: [october, { ...october, date: '2026-11-01', refunds: 200 }] },
-    { id: 'two', name: 'Beta', rows: [october, { date: '2026-11-03', source: 'Stripe', fees: 12 }] },
+    {
+      id: 'two',
+      name: 'Beta',
+      rows: [october, { date: '2026-11-03', source: 'Stripe', fees: 12 }],
+    },
   ])
   expect(partial.now.profit).toBe(-12)
   expect(partial.comparable).toBe(false)

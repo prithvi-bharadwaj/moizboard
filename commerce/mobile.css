@@ -733,7 +733,8 @@
 .screening video {
   display: block;
   width: 100%;
-  height: 100dvh;
+  height: calc(100dvh - 64px - env(safe-area-inset-top));
+  margin-top: calc(64px + env(safe-area-inset-top));
   object-fit: contain;
 }
 .screening .start-film {

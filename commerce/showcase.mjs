@@ -28,17 +28,17 @@ for (const name of [
 const index = outDir + '/index.html'
 const head = `<meta name="theme-color" content="#fbfbfa">
 <meta name="robots" content="noindex">
-<meta name="description" content="Explore a month of ecommerce results. Inspect the P&amp;L, separate automatic renewals from manual reorders and test the cost of higher ad spend.">
+<meta name="description" content="Explore fictional results for Native and Caskers. Inspect the P&amp;L, separate automatic renewals from manual reorders and test the cost of higher ad spend.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Daybook · Where did the profit come from?">
-<meta property="og:description" content="A hands-on ecommerce demo with a monthly P&amp;L, customer cohorts and three recorded Claude analyses.">
+<meta property="og:description" content="Native and Caskers with sample numbers. Check a payout, review the P&amp;L and export the close.">
 ${origin ? '<meta property="og:image" content="' + new URL('/preview.png', origin).href + '">' : ''}
 <meta name="twitter:card" content="summary_large_image"> `
 writeFileSync(
   index,
   readFileSync(index, 'utf8')
     .replace('</head>', head + '</head>')
-    .replace('Commerce analytics', 'Latherfield demo'),
+    .replace('Commerce analytics', 'Native demo · Sample data'),
 )
 for (const file of readdirSync(outDir + '/assets').filter((f) => f.endsWith('.js'))) {
   const content = readFileSync(outDir + '/assets/' + file, 'utf8')

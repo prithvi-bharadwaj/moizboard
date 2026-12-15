@@ -360,3 +360,18 @@ button.cl-grid {
     margin-left: 0;
   }
 }
+.cl-exported {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #e6f8ee;
+  color: #095c42;
+  font-weight: 550;
+  font-size: 13px;
+  margin: 10px 0;
+  border-radius: 8px;
+}
+.cl-exported svg {
+  flex: none;
+}

@@ -1,5 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { CheckCircle2, ChevronRight, Clock3, Download, Pencil, RotateCcw, Upload } from 'lucide-react'
+import {
+  CheckCircle2,
+  ChevronRight,
+  Clock3,
+  Download,
+  Pencil,
+  RotateCcw,
+  Upload,
+} from 'lucide-react'
 import { Logo } from './charts'
 import { Dialog } from './connect'
 import { days, download, monthName, portable, totals, type Row } from './data'
@@ -38,7 +46,9 @@ function initialState(
   if (cached) return cached
   if (sample)
     return {
-      books: Object.fromEntries(channels(rows).map((c) => [c.source, sampleInputs(c, month, brand)])),
+      books: Object.fromEntries(
+        channels(rows).map((c) => [c.source, sampleInputs(c, month, brand)]),
+      ),
       applied: false,
     }
   if (!portable)
@@ -109,8 +119,8 @@ function Review({
         {edit || !entry ? (
           <form onSubmit={submit}>
             <p>
-              Compare {usd(check.sales)} of net sales with {sample ? 'sample' : 'your'} ledger and bank
-              totals. Use matching USD sales deposits and enter 0 for no activity.
+              Compare {usd(check.sales)} of net sales with {sample ? 'sample' : 'your'} ledger and
+              bank totals. Use matching USD sales deposits and enter 0 for no activity.
             </p>
             {balanceKeys.map((k) => (
               <label key={k}>
@@ -183,8 +193,8 @@ function Review({
                 </b>
                 <p>
                   Sample transfer {paymentRef} cleared Dec 2.{' '}
-                  {applied ? 'The amount is included in' : 'Add the transfer to'} the Nov 30 unsettled
-                  balance. Net profit stays the same.
+                  {applied ? 'The amount is included in' : 'Add the transfer to'} the Nov 30
+                  unsettled balance. Net profit stays the same.
                 </p>
               </div>
             )}
@@ -232,8 +242,8 @@ function ControlImport({
       {batch ? (
         <>
           <p>
-            Replace the {monthName(month)} ledger and bank inputs for {Object.keys(batch).join(', ')}?
-            Other channels and P&L amounts stay unchanged.
+            Replace the {monthName(month)} ledger and bank inputs for{' '}
+            {Object.keys(batch).join(', ')}? Other channels and P&L amounts stay unchanged.
           </p>
           <button className="btn dark" onClick={() => save(batch)}>
             Save and reconcile
@@ -242,15 +252,18 @@ function ControlImport({
       ) : (
         <>
           <p>
-            Use the template for {monthName(month)}. Match the sales channel names and enter all five
-            types for each channel you include. Enter zero for no activity.
+            Use the template for {monthName(month)}. Match the sales channel names and enter all
+            five types for each channel you include. Enter zero for no activity.
           </p>
-          <button className="btn" onClick={() => download('close-inputs-' + month + '.csv', template)}>
+          <button
+            className="btn"
+            onClick={() => download('close-inputs-' + month + '.csv', template)}
+          >
             <Download /> Download template
           </button>
           <p>
-            Repeat ledger, withheld or bank rows to total individual USD postings. Use negative amounts
-            for reversals. Include one opening and one ending unsettled balance per channel.
+            Repeat ledger, withheld or bank rows to total individual USD postings. Use negative
+            amounts for reversals. Include one opening and one ending unsettled balance per channel.
           </p>
           <label className="upload">
             <Upload size={18} /> Select CSV
@@ -285,7 +298,7 @@ export default function Close(props: Props) {
   const storageKey =
     'daybook.close.v1.' +
     (props.sample ? 'demo.' : 'imported.') +
-    (props.brand || 'latherfield') +
+    (props.brand || 'native') +
     '.' +
     props.report.month
   return <MonthlyClose {...props} storageKey={storageKey} key={storageKey} />
@@ -295,13 +308,14 @@ function MonthlyClose({
   report,
   sample,
   storageKey,
-  brand = 'latherfield',
+  brand = 'native',
 }: Props & { storageKey: string }) {
   const { rows, month } = report
   const [{ books, applied }, setState] = useState(() =>
     initialState(rows, month, sample, storageKey, brand),
   )
   const [selected, select] = useState('')
+  const [exported, setExported] = useState(false)
   const [importing, setImporting] = useState(false)
   const [temporary, setTemporary] = useState(portable)
   const { checks, matched, total, missing, ready } = reconcile(rows, books)
@@ -321,6 +335,7 @@ function MonthlyClose({
           usd(Math.abs(first.bankDelta || first.ledgerDelta || 0)) +
           (first.bankDelta ? ' bank gap' : ' ledger gap')
   const store = (next: Session) => {
+    setExported(false)
     memory.set(storageKey, next)
     setState(next)
     if (!sample && !portable)
@@ -331,6 +346,7 @@ function MonthlyClose({
       }
   }
   const reset = () => {
+    setExported(false)
     memory.delete(storageKey)
     setState(initialState(rows, month, true, storageKey, brand))
   }
@@ -383,7 +399,9 @@ function MonthlyClose({
         ) : (
           <button
             className="btn dark"
-            onClick={() => document.querySelector('.cl-work .pl')?.scrollIntoView({ block: 'start' })}
+            onClick={() =>
+              document.querySelector('.cl-work .pl')?.scrollIntoView({ block: 'start' })
+            }
           >
             Review P&L
           </button>
@@ -400,17 +418,24 @@ function MonthlyClose({
           )}
           <button
             className="btn"
-            onClick={() =>
+            onClick={() => {
               download(
                 'daybook-' + (sample ? 'demo-' + brand + '-' : '') + 'close-' + month + '.csv',
                 closeCSV(rows, books, month, sample, applied, sample ? brand : ''),
               )
-            }
+              setExported(true)
+            }}
           >
             <Download />
             Export close
           </button>
         </div>
+        {exported && (
+          <p className="cl-exported" role="status">
+            <CheckCircle2 size={17} />
+            CSV exported · {monthName(month)} P&L and reconciliation
+          </p>
+        )}
         <div className="cl-stats">
           {[
             ['Net sales', usd(Math.round(totals(rows).sales * 100))],
@@ -459,8 +484,8 @@ function MonthlyClose({
         </div>
         <div className="cl-footer">
           <p>
-            Expected deposits equal net sales less withheld fees, plus opening unsettled balances, less
-            closing balances.{' '}
+            Expected deposits equal net sales less withheld fees, plus opening unsettled balances,
+            less closing balances.{' '}
             {sample
               ? 'Sample ledger and bank records reset on reload.'
               : temporary

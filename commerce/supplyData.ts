@@ -18,18 +18,13 @@ export function supplyDate(month: string, day: number) {
 }
 
 // Sample monthly product volumes reconcile to reported COGS before unit rounding.
-export function sampleStock(rows: Row[], month: string, brand = 'latherfield'): Stock[] {
+export function sampleStock(rows: Row[], month: string, brand = 'native'): Stock[] {
   const dailyCost = totals(rows).cogs / days(month)
-  const cedar = brand === 'cedarvale'
-  const sol = brand === 'solmere'
-  const assortment = cedar
-    ? ['Cleanser', 'Serum', 'Moisturizer']
-    : sol
-      ? ['Shampoo', 'Conditioner', 'Hair oil']
-      : products
-  const coverage = cedar ? [13, 29, 44] : sol ? [33, 27, 16] : [38, 12, 56]
+  const caskers = brand === 'caskers'
+  const assortment = caskers ? ['Bourbon', 'Scotch', 'Rye'] : products
+  const coverage = caskers ? [13, 29, 44] : [38, 12, 56]
   return assortment.map((name, i) => {
-    const cost = (cedar ? [6.25, 8.4, 7.1] : sol ? [7.5, 7, 9.2] : [5.4, 3.2, 3.6])[i]
+    const cost = (caskers ? [34, 48, 29] : [5.4, 3.2, 3.6])[i]
     const daily = Math.max(1, Math.round((dailyCost * [0.5, 0.32, 0.18][i]) / cost))
     return { name, daily, onHand: daily * coverage[i], cost, lead: [21, 18, 24][i] }
   })
@@ -126,7 +121,7 @@ export function forecast(
 }
 
 type Retailer = { name: string; row: Row; stores?: number; units?: number }
-export function retailAccounts(rows: Row[], sample: boolean, brand = 'latherfield'): Retailer[] {
+export function retailAccounts(rows: Row[], sample: boolean, brand = 'native'): Retailer[] {
   if (!sample)
     return groups(rows)
       .filter((r) => r.gross || r.refunds || r.discounts)
@@ -143,11 +138,9 @@ export function retailAccounts(rows: Row[], sample: boolean, brand = 'latherfiel
   const orderA = Math.round(w.orders * 0.51),
     orderB = Math.round(w.orders * 0.31)
   const orders = [orderA, orderB, w.orders - orderA - orderB]
-  const prices =
-    brand === 'cedarvale' ? [14.5, 12, 16] : brand === 'solmere' ? [17, 14, 19] : [11.5, 9.4, 13.2]
-  const doors =
-    brand === 'cedarvale' ? [110, 79, 52] : brand === 'solmere' ? [88, 58, 54] : [145, 86, 67]
-  return ['Goodgrove', 'Wellspring', 'Juniper'].map((name, i) => ({
+  const prices = brand === 'caskers' ? [64, 88, 59] : [11.5, 9.4, 13.2]
+  const doors = brand === 'caskers' ? [110, 79, 52] : [145, 86, 67]
+  return ['Northeast', 'West Coast', 'Midwest'].map((name, i) => ({
     name,
     stores: doors[i],
     units: Math.round(sales[i] / prices[i]),
@@ -181,6 +174,8 @@ export function retailMetrics(accounts: Retailer[], month: string, reduction: nu
     deductions,
     gain,
     projected,
-    contributionMargin: financials.sales ? (financials.contribution / financials.sales) * 100 : null,
+    contributionMargin: financials.sales
+      ? (financials.contribution / financials.sales) * 100
+      : null,
   }
 }
