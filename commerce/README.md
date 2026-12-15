@@ -1,13 +1,13 @@
-# Daybook
+# Moizboard
 
-[Public dashboard](https://moiz.prithvibharadwaj.com) · [Watch the walkthrough](https://moiz.prithvibharadwaj.com/?watch=1) · [Vertical video](https://moiz.prithvibharadwaj.com/daybook-vertical.mp4)
+[Public dashboard](https://moiz.prithvibharadwaj.com) · [Watch the walkthrough](https://moiz.prithvibharadwaj.com/?watch=1) · [Vertical video](https://moiz.prithvibharadwaj.com/moizboard-vertical.mp4)
 
-Daybook is a USD reporting app. The public demo ships fictional numbers for Native and Caskers and prerecorded Claude analyses. The local server supports private imports and live Claude requests.
+Moizboard is a USD reporting app. The public demo ships fictional numbers for Native and Caskers and prerecorded Claude analyses. The local server supports private imports and live Claude requests.
 
 From the repository root with Node 22.14 or later, run `npm ci` if dependencies are missing, then `npm run commerce`. Open http://127.0.0.1:5178. Use the URL printed by Vite if the port is occupied.
 
 - **Review the demo.** Select a KPI to chart it. Change periods with the month picker. Select a sales channel or open Monthly P&L and expand line items. Export saves the current and previous monthly statements as a CSV. The export always covers the whole store.
-- **Share a sample.** Run `npm run demo:commerce` to generate `commerce/dist/Daybook.html`. Open the file directly in a browser. It contains sample data, bundled assets and one recorded Claude answer. No credentials, server or network access are needed. Changes are temporary.
+- **Share a sample.** Run `npm run demo:commerce` to generate `commerce/dist/Moizboard.html`. Open the file directly in a browser. It contains sample data, bundled assets and one recorded Claude answer. No credentials, server or network access are needed. Changes are temporary.
 - **Check the app.** Run `npm run test:commerce` for adapter fixtures and Chrome tests. Run `npm run build:commerce` for type checking and a static build. Building clears the dist folder, so generate the portable file last. Static hosting alone cannot run the provider API.
 
 ## Operating workflow
@@ -57,9 +57,9 @@ Brand marks from [SVGL](https://svgl.app/) and [Simple Icons](https://simpleicon
 
 ## Public demo
 
-[Open Daybook](https://moiz.prithvibharadwaj.com) for the Native and Caskers demo with fictional figures. This is a separate static build with sample data and three recorded, edited Claude analyses. It ships no account credentials, personal portrait, import workflow or live Claude endpoint.
+[Open Moizboard](https://moiz.prithvibharadwaj.com) for the Native and Caskers demo with fictional figures. This is a separate static build with sample data and three recorded, edited Claude analyses. It ships no account credentials, personal portrait, import workflow or live Claude endpoint.
 
-Build from the root with `DAYBOOK_ORIGIN=https://moiz.prithvibharadwaj.com npm run showcase:commerce` and serve only `commerce/dist/showcase` at the root of the demo host. Use the production origin for absolute social preview links. Run this after any regular builds because those clear the output folder. Share uses the phone share sheet when available and copies a URL on desktop. Shared URLs encode view choices only. Example paths include `/?view=retention&auto=off`, `/?view=profit` and `/?view=marketing&spend=20`.
+Build from the root with `MOIZBOARD_ORIGIN=https://moiz.prithvibharadwaj.com npm run showcase:commerce` and serve only `commerce/dist/showcase` at the root of the demo host. Use the production origin for absolute social preview links. Run this after any regular builds because those clear the output folder. Share uses the phone share sheet when available and copies a URL on desktop. Shared URLs encode view choices only. Example paths include `/?view=retention&auto=off`, `/?view=profit` and `/?view=marketing&spend=20`.
 
 The cohort view uses illustrative Shopify buyer counts, separate from the daily financial summary. Each first-time buyer has one first product and appears once in a window, with a manual reorder taking precedence over an automatic renewal. Each cohort must have reached the chosen age by report month end. Production retention would require deduplicated, privacy-preserving customer and order history, subscription renewal events and agreed cancellation and refund rules.
 

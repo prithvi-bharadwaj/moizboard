@@ -420,7 +420,7 @@ function MonthlyClose({
             className="btn"
             onClick={() => {
               download(
-                'daybook-' + (sample ? 'demo-' + brand + '-' : '') + 'close-' + month + '.csv',
+                'moizboard-' + (sample ? 'demo-' + brand + '-' : '') + 'close-' + month + '.csv',
                 closeCSV(rows, books, month, sample, applied, sample ? brand : ''),
               )
               setExported(true)

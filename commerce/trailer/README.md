@@ -1,4 +1,4 @@
-# Recording the Daybook walkthrough
+# Recording the Moizboard walkthrough
 
 The phone and desktop edits each run 39.7 seconds. The script opens the portfolio in Chrome and runs the same workflow in two layouts. It captures browser frames, scroll positions, pointer coordinates and the actual exported reconciliation. The renderer adds the pointer, tap feedback, camera moves, narration and captions. The example reports use Native and Caskers as labels. Every figure is fictional.
 

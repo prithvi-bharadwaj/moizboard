@@ -210,7 +210,7 @@ function App() {
     const url = location.pathname + (params.size ? '?' + params : '')
     if (readRoute().page !== page) history.pushState(null, '', url)
     else history.replaceState(null, '', url)
-    document.title = 'Daybook · ' + page + ' · ' + store + ' demo'
+    document.title = 'Moizboard · ' + page + ' · ' + store + ' demo'
   }, [
     page,
     month,
@@ -287,7 +287,7 @@ function App() {
       ),
     ]
     if (missing.length) csv.push('Unreported costs,' + missing.join(' / '))
-    download('daybook-' + (sample ? 'demo-' : '') + 'pnl-' + month + '.csv', csv.join('\r\n'))
+    download('moizboard-' + (sample ? 'demo-' : '') + 'pnl-' + month + '.csv', csv.join('\r\n'))
   }
   const ask = () => {
     setMenu(false)
@@ -335,8 +335,8 @@ function App() {
       {menu && <button className="scrim" aria-label="Close menu" onClick={() => setMenu(false)} />}
       <aside>
         <div className="brand">
-          <img src="./daybook.svg" alt="" />
-          <span>Daybook</span>
+          <img src="./moizboard.svg" alt="" />
+          <span>Moizboard</span>
           <button
             className="icon collapse"
             aria-label="Toggle sidebar"
@@ -383,7 +383,7 @@ function App() {
         )}
         {!showcase && nav(5)}
         <div className="spacer" />
-        <button className="nav" title="Help" onClick={() => setModal('About Daybook')}>
+        <button className="nav" title="Help" onClick={() => setModal('About Moizboard')}>
           <CircleHelp />
           <span>{showcase ? 'About this demo' : 'Help & support'}</span>
         </button>
@@ -391,7 +391,7 @@ function App() {
         {!showcase && (
           <button
             className="profile"
-            onClick={() => setModal(showcase ? 'About Daybook' : 'Workspace')}
+            onClick={() => setModal(showcase ? 'About Moizboard' : 'Workspace')}
           >
             <Store />
             <span>
@@ -407,10 +407,17 @@ function App() {
           <button className="icon mobile" aria-label="Open menu" onClick={() => setMenu(true)}>
             <Menu />
           </button>
-          <h1>{page}</h1>
+          <h1>
+            {page === 'Overview' ? (
+              <>
+                <span className="wide-overview">Overview</span>
+                <span className="mobile-brand">Moizboard</span>
+              </>
+            ) : page}
+          </h1>
           <button
             className="badge"
-            onClick={() => setModal(showcase ? 'About Daybook' : 'Workspace')}
+            onClick={() => setModal(showcase ? 'About Moizboard' : 'Workspace')}
           >
             <i />
             {sample
@@ -486,7 +493,7 @@ function App() {
                 const v = String(new FormData(e.currentTarget).get('store')).trim()
                 if (v) {
                   updateCurrent({ name: v })
-                  setModal(showcase ? 'About Daybook' : 'Workspace')
+                  setModal(showcase ? 'About Moizboard' : 'Workspace')
                 }
               }}
             >
@@ -740,7 +747,7 @@ function App() {
                 <p>
                   {showcase
                     ? 'Native and Caskers are used as examples. All figures are fictional. This independent demo has no connection to either company or its accounts.'
-                    : 'Daybook brings monthly sales and expenses into one USD statement. Demo brands use fictional results.'}
+                    : 'Moizboard brings monthly sales and expenses into one USD statement. Demo brands use fictional results.'}
                 </p>
                 <p>
                   Select a metric to update the chart. Toggle the dashed series to hide the prior

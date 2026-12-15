@@ -67,7 +67,7 @@ export function ShareView({ page, month }: { page: string; month: string }) {
     try {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) {
         await navigator.share({
-          title: 'Daybook · ' + page,
+          title: 'Moizboard · ' + page,
           text: monthName(month) + ' · Demo with fictional data',
           url,
         })

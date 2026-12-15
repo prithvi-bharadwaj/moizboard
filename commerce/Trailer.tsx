@@ -8,7 +8,7 @@ export function Trailer({ close }: { close: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
   const [started, setStarted] = useState(false)
   const [portrait] = useState(() => matchMedia('(orientation:portrait)').matches)
-  const source = portrait ? '/daybook-vertical' : '/daybook'
+  const source = portrait ? '/moizboard-vertical' : '/moizboard'
   useEffect(() => {
     const el = ref.current!
     el.showModal()
@@ -18,7 +18,7 @@ export function Trailer({ close }: { close: () => void }) {
     <dialog
       ref={ref}
       className="screening"
-      aria-label="Daybook walkthrough"
+      aria-label="Moizboard walkthrough"
       onCancel={close}
       onClick={(e) => {
         if (e.target === ref.current) close()
@@ -38,7 +38,7 @@ export function Trailer({ close }: { close: () => void }) {
         preload="metadata"
         poster={source + '.jpg'}
       >
-        <track kind="captions" src="/daybook.vtt" srcLang="en" label="English" />
+        <track kind="captions" src="/moizboard.vtt" srcLang="en" label="English" />
       </video>
       {!started && (
         <button

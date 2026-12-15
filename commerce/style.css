@@ -155,9 +155,12 @@ aside > * {
   align-items: center;
   justify-content: flex-start;
 }
+.mobile-brand {
+  display: none;
+}
 .brand {
   height: 82px;
-  font-size: 23px;
+  font-size: 21px;
   font-weight: 690;
   letter-spacing: -1px;
   gap: 9px;
@@ -1111,7 +1114,9 @@ pre {
     padding: 24px 18px;
   }
   .brand {
-    font-size: 20px;
+    font-size: 18px;
+    gap: 5px;
+    padding-inline: 3px;
   }
   .nav {
     font-size: 13px;

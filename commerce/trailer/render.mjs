@@ -23,7 +23,7 @@ const S = W / width,
   B = Math.round(S * height)
 const canvas = createCanvas(W, H),
   c = canvas.getContext('2d')
-const cues = readFileSync(new URL('./daybook.vtt', import.meta.url), 'utf8')
+const cues = readFileSync(new URL('./moizboard.vtt', import.meta.url), 'utf8')
   .trim()
   .split('\n\n')
   .slice(1)
@@ -160,7 +160,7 @@ async function frame(t) {
   c.fillStyle = '#ff6b35'
   c.fillRect(0, H - 6, (W * t) / D, 6)
 }
-const base = join(root, 'daybook' + (phone ? '-vertical' : ''))
+const base = join(root, 'moizboard' + (phone ? '-vertical' : ''))
 if (preview) {
   const folder = dir + '-review'
   mkdirSync(folder, { recursive: true })

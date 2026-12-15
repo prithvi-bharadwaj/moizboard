@@ -101,7 +101,7 @@ export function closeCSV(
   const decimal = (n: number | null | undefined) => (n == null ? '' : (n / 100).toFixed(2))
   return [
     [
-      'Daybook monthly close',
+      'Moizboard monthly close',
       month,
       sample ? 'Demo' : 'Imported',
       ready ? 'Ready for review' : 'Draft',

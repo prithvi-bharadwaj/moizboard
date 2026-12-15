@@ -211,7 +211,7 @@ async function amazon(env, { start, end }, add) {
         .toISOString()
         .replace(/[-:]/g, '')
         .replace(/\.\d{3}/, ''),
-      'User-Agent': 'Daybook/1.0 (Language=JavaScript)',
+      'User-Agent': 'Moizboard/1.0 (Language=JavaScript)',
     },
   )
   for (const day of payload) {
