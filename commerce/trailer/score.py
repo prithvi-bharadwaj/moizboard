@@ -6,8 +6,9 @@ from scipy import signal
 import soundfile as sf
 rate=48000
 rng=np.random.default_rng(5)
-starts=[.15,3.55,6.65,10,13.05,16.1,21.7,24.85,29,33.55,36.15]
-base=np.zeros(round(rate*39.7))
+starts=[.2,2.55,7,10.9,14.3,19.3,23.2]
+D=24.6
+base=np.zeros(round(rate*D))
 def put(track,at,source):
     i=round(at*rate)
     track[i:i+len(source)]+=source
@@ -28,8 +29,8 @@ for edit in ['phone','desktop']:
     # Kept very low, so speech and actions lead the recording.
     for n,ns in enumerate([[196,246.94,369.99],[220,261.63,329.63],[164.81,196,293.66],[174.61,220,261.63]]*3):
         for j in range(8):
-            at=n*3.5+j*.4375
-            if at>38.6:break
+            at=n*3+j*.375
+            if at>D-.9:break
             t=np.arange(round(.85*rate))/rate
             f=(ns[[0,1,2,1,0,2,1,2][j]]*(.5 if j in (0,4) else 1))
             x=(np.sin(2*np.pi*t*f)+.23*np.sin(4*np.pi*t*f))*np.minimum(1,t/.011)*np.exp(-t*(5 if j%4==0 else 8))

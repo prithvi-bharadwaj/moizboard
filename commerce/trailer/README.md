@@ -1,6 +1,6 @@
 # Recording the Moizboard walkthrough
 
-The phone and desktop edits each run 39.7 seconds. The script opens the portfolio in Chrome and runs the same workflow in two layouts. It captures browser frames, scroll positions, pointer coordinates and the actual exported reconciliation. The renderer adds the pointer, tap feedback, camera moves, narration and captions. The example reports use Native and Caskers as labels. Every figure is fictional.
+The phone and desktop edits each run 24.6 seconds. The script opens the portfolio in Chrome and runs the same workflow in two layouts. It captures browser frames, scroll positions, pointer coordinates and the actual exported reconciliation. The renderer adds the pointer, tap feedback, camera moves, narration and captions. The example reports use Native and Caskers as labels. Every figure is fictional.
 
 1. Run `npm ci` in the standalone repository and `npm run build`. Serve `commerce/dist/showcase` on loopback port 5229. Install Chrome and FFmpeg with libx264.
 2. From the repository root, run `node commerce/trailer/capture.mjs`. This writes the captures and export files in `.context/tmp/video`. Install @napi-rs/canvas 1.2.1 in that directory and put the Inter variable TTF from [Google Fonts](https://fonts.google.com/specimen/Inter) in `.context/tmp/Inter.ttf`.

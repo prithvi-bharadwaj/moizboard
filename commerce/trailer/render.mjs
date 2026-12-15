@@ -17,51 +17,87 @@ const name = phone ? 'phone' : 'desktop',
 const { width, height, moves, shots } = JSON.parse(readFileSync(dir + '/track.json'))
 const W = phone ? 1080 : 1920,
   H = phone ? 1920 : 1080,
-  D = 39.7,
+  D = 24.6,
   F = 30
-const S = W / width,
-  B = Math.round(S * height)
+const A = W - 72,
+  S = A / width,
+  B = Math.round(S * height),
+  X = 36,
+  Y = 36,
+  R = phone ? 34 : 26
 const canvas = createCanvas(W, H),
-  c = canvas.getContext('2d')
+  c = canvas.getContext('2d'),
+  sample = createCanvas(A, B),
+  sc = sample.getContext('2d')
+const seconds = (s) => s.split(':').reduce((n, part) => n * 60 + Number(part), 0)
 const cues = readFileSync(new URL('./moizboard.vtt', import.meta.url), 'utf8')
   .trim()
-  .split('\n\n')
-  .slice(1)
-  .map((s) => {
-    const [time, ...lines] = s.split('\n')
-    return { t: +time.split(' ')[0].slice(-6), lines }
+  .split(/\r?\n\s*\r?\n/)
+  .flatMap((block) => {
+    const rows = block.split(/\r?\n/), i = rows.findIndex((s) => s.includes('-->'))
+    if (i < 0) return []
+    const [start, end] = rows[i].split(/\s+-->\s+/)
+    return [{ t: seconds(start), end: seconds(end.split(/\s/)[0]), lines: rows.slice(i + 1) }]
   })
 const cl = (x) => Math.max(0, Math.min(x, 1)),
   smooth = (x) => cl(x) ** 2 * (3 - 2 * cl(x))
 const interp = (a, b, k) => a + (b - a) * k
-// Slow push-ins on dense parts of the desktop report.
-const keys = [
-  [0, 1, 0, 0],
-  [5.37, 1, 0, 0],
-  [6.65, 1.2, 0.7, 0.95],
-  [8.72, 1.2, 0.7, 0.95],
-  [9.79, 1.13, 0.98, 0.02],
-  [12.78, 1.13, 0.98, 0.02],
-  [13.52, 1.29, 1, 0.53],
-  [15.86, 1.29, 1, 0.53],
-  [16.41, 1, 0, 0],
-  [22.43, 1, 0, 0],
-  [24.19, 1.13, 1, 0.05],
-  [25.16, 1.13, 1, 0.05],
-  [25.84, 1.15, 0.5, 0.7],
-  [29.48, 1.15, 0.5, 0.7],
-  [30.13, 1.12, 0.98, 0],
-  [35.8, 1.12, 0.98, 0],
-  [36.8, 1, 0, 0],
-]
-function framing(t) {
-  if (phone) return [1, 0, 0]
-  const a = keys.findLast((k) => k[0] <= t),
-    b = keys.find((k) => k[0] > t)
-  if (!b) return a.slice(1)
-  return a.slice(1).map((v, i) => interp(v, b[i + 1], smooth((t - a[0]) / (b[0] - a[0]))))
+// Analytic unit-step response: mass 1, stiffness 170, damping 26.
+// Adding target deltas preserves both position and velocity at interruptions.
+const spring = (t) => t <= 0 ? 0 : 1 - Math.exp(-13 * t) * (Math.cos(t) + 13 * Math.sin(t))
+const maxZoom = phone ? 1.2 : 1.6,
+  margin = phone ? 90 : 140,
+  wide = [1, 0, 0]
+const offset = (size, z, x) => Math.max(size * (1 - z), Math.min(0, x))
+function fit(start, end = start + 1.3) {
+  const points = moves.filter((m) => m.t >= start && m.t <= end + 1e-6),
+    xs = points.map((m) => m.x), ys = points.map((m) => m.y),
+    left = Math.min(...xs), right = Math.max(...xs),
+    top = Math.min(...ys), bottom = Math.max(...ys)
+  const z = Math.max(1, Math.min(maxZoom, width / (right - left + 2 * margin),
+    height / (bottom - top + 2 * margin)))
+  return [z, offset(width, z, (width - (left + right) * z) / 2),
+    offset(height, z, (height - (top + bottom) * z) / 2)]
 }
-function dot(x, y, r, fill, stroke, w) {
+// Hold each explanation through its follow-up taps. Claude fills the phone
+// and sits against the right edge on desktop.
+const holds = [
+  [10.2, 12.95, wide],
+  [12.95, 16.25, [1.04, -0.04 * width * (phone ? 0.5 : 1), -0.02 * height]],
+  [17.55, 19.2, fit(17.55)], // toggle and 37% headline
+  [19.2, D, fit(19.2, 22.8)], // monthly close, review, apply, export and result
+]
+const keys = holds.map(([start, , target]) => [start, ...target])
+for (let i = 0; i < moves.length; i++) {
+  const { t } = moves[i]
+  if (t < 0.8 || t >= D - 1 || holds.some(([start, end]) => t >= start && t < end)) continue
+  keys.push([t, ...fit(t)])
+  if ((moves[i + 1]?.t ?? D) - t > 1.3 + 1e-6) keys.push([t + 0.8, ...wide])
+}
+keys.sort((a, b) => a[0] - b[0])
+function framing(t) {
+  const v = [1, 0, 0]
+  let previous = [1, 0, 0]
+  for (const [at, ...target] of keys) {
+    if (at > t) break
+    const k = spring(t - at)
+    target.forEach((n, i) => { v[i] += (n - previous[i]) * k })
+    previous = target
+  }
+  // Reach an exact wide hold for the last second, with zero endpoint velocity.
+  const out = 1 - smooth((t - (D - 1.7)) / 0.7)
+  const z = Math.min(maxZoom, Math.max(1, 1 + (v[0] - 1) * out))
+  return [z, offset(width, z, v[1] * out), offset(height, z, v[2] * out)]
+}
+function pointerPosition(t) {
+  const a = moves.findLast((m) => m.t <= t) || { x: width * 0.68, y: height * 0.35, t: 0 },
+    b = moves.find((m) => m.t > t)
+  if (!b) return [a.x, a.y]
+  const duration = Math.min(0.55, b.t - a.t),
+    f = spring(cl((t - b.t + duration) / duration) * 0.55) / spring(0.55)
+  return [interp(a.x, b.x, f), interp(a.y, b.y, f) - 8 * Math.sin(Math.PI * f)]
+}
+function dot(c, x, y, r, fill, stroke, w) {
   c.beginPath()
   c.arc(x, y, r, 0, Math.PI * 2)
   c.fillStyle = fill
@@ -72,16 +108,13 @@ function dot(x, y, r, fill, stroke, w) {
     c.stroke()
   }
 }
-function pointer(t) {
-  const a = moves.findLast((m) => m.t <= t) || { x: width * 0.68, y: height * 0.35, t: 0 }
-  const b = moves.find((m) => m.t > t)
+function pointer(c, t) {
+  const a = moves.findLast((m) => m.t <= t),
+    [x, y] = pointerPosition(t)
   if (!phone) {
-    const f = b ? smooth(1 - (b.t - t) / Math.min(0.62, b.t - a.t - 0.09)) : 0
-    const x = interp(a.x, b?.x || a.x, f),
-      y = interp(a.y, b?.y || a.y, f) - 12 * Math.sin(Math.PI * f)
     c.save()
     c.translate(x, y)
-    const scale = 1.08 - (a.click ? 0.22 * Math.exp(-((t - a.t) * 18)) : 0)
+    const scale = 1.08 - (a?.click ? 0.22 * Math.exp(-((t - a.t) * 18)) : 0)
     c.scale(scale, scale)
     c.shadowColor = '#1115'
     c.shadowBlur = 5
@@ -111,14 +144,15 @@ function pointer(t) {
     const age = t - m.t
     if (age < -0.26 || age > 0.36) continue
     c.save()
-    c.globalAlpha = smooth((age + 0.26) / 0.16) * (1 - smooth(age / 0.35))
+    c.globalAlpha *= smooth((age + 0.26) / 0.16) * (1 - smooth(age / 0.35))
     if (age < 0 || phone) {
       const r = (phone ? 16 : 13) * (1 - 0.24 * smooth((age + 0.09) / 0.09))
-      dot(m.x, m.y, r, '#ff621f66', '#ffffff', 1.5)
-      dot(m.x, m.y, r - 1.5, '#ff733400', '#f05918', 1.6)
+      dot(c, age < 0 ? x : m.x, age < 0 ? y : m.y, r, '#ff621f66', '#ffffff', 1.5)
+      dot(c, age < 0 ? x : m.x, age < 0 ? y : m.y, r - 1.5, '#ff733400', '#f05918', 1.6)
     }
     if (age >= 0)
       dot(
+        c,
         m.x,
         m.y,
         14 + (phone ? 24 : 29) * (1 - (1 - cl(age / 0.36)) ** 2),
@@ -129,45 +163,126 @@ function pointer(t) {
     c.restore()
   }
 }
-let last, image
-async function frame(t) {
-  const shot = shots.findLast((s) => s.t <= t)
-  if (shot.name !== last) {
-    image = await loadImage(join(dir, shot.name))
-    last = shot.name
+const images = new Map()
+async function shotImage(shot) {
+  if (!images.has(shot.name)) images.set(shot.name, await loadImage(join(dir, shot.name)))
+  // Keep just the nearby shots; random-access previews still reload correctly.
+  if (images.size > 4) images.delete(images.keys().next().value)
+  return images.get(shot.name)
+}
+function rounded(ctx, x, y, w, h, r) {
+  ctx.beginPath()
+  ctx.roundRect(x, y, w, h, r)
+}
+const crossfade = 0.07
+async function page(t, index) {
+  const shot = shots[index],
+    image = await shotImage(shot),
+    fade = cl((t - shot.t) / crossfade),
+    previous = index > 0 && fade < 1 ? await shotImage(shots[index - 1]) : null,
+    [z, x, y] = framing(t)
+  sc.clearRect(0, 0, A, B)
+  sc.save()
+  sc.translate(x * S, y * B / height)
+  sc.scale(S * z, B / height * z)
+  if (previous) sc.drawImage(previous, 0, 0, width, height)
+  sc.globalAlpha = previous ? fade : 1
+  sc.drawImage(image, 0, 0, width, height)
+  sc.globalAlpha = 1
+  pointer(sc, t)
+  sc.restore()
+}
+function captionLines(cue, size) {
+  c.font = '700 ' + size + 'px Inter'
+  const lines = [], max = phone ? W - 112 : W - 240
+  for (const line of cue.lines) {
+    let row = ''
+    for (const word of line.split(/\s+/)) {
+      const next = row ? row + ' ' + word : word
+      if (row && c.measureText(next).width > max) { lines.push(row); row = word }
+      else row = next
+    }
+    lines.push(row)
   }
-  const [z, ax, ay] = framing(t)
-  c.fillStyle = '#161719'
+  return lines
+}
+async function frame(t) {
+  const bg = c.createLinearGradient(0, 0, 0, H)
+  bg.addColorStop(0, '#0e0f12')
+  bg.addColorStop(1, '#1a1512')
+  c.fillStyle = bg
+  c.fillRect(0, 0, W, H)
+  const glow = c.createRadialGradient(W * 0.8, H * 0.72, 0, W * 0.8, H * 0.72, W * 0.85)
+  glow.addColorStop(0, '#ff6b3510')
+  glow.addColorStop(1, '#ff6b3500')
+  c.fillStyle = glow
   c.fillRect(0, 0, W, H)
   c.save()
-  c.beginPath()
-  c.rect(0, 0, W, B)
-  c.clip()
-  c.translate(-W * (z - 1) * ax, -B * (z - 1) * ay)
-  c.scale(S * z, S * z)
-  c.drawImage(image, 0, 0, width, height)
-  pointer(t)
+  rounded(c, X, Y, A, B, R)
+  c.shadowColor = '#000a'
+  c.shadowBlur = 48
+  c.shadowOffsetY = 16
+  c.fillStyle = '#141519'
+  c.fill()
   c.restore()
-  const caption = cues.findLast((q) => q.t <= t)
-  const lines = phone ? caption.lines : [caption.lines.join(' ')]
-  c.font = '550 ' + (phone ? 48 : 36) + 'px Inter'
-  c.fillStyle = '#fff'
-  c.textAlign = 'center'
-  c.textBaseline = 'middle'
-  lines.forEach((l, i) =>
-    c.fillText(l, W / 2, (H + B) / 2 + (i - (lines.length - 1) / 2) * 57 + 1, W - 64),
-  )
+  c.save()
+  rounded(c, X, Y, A, B, R)
+  c.clip()
+  const index = Math.max(0, shots.findLastIndex((s) => s.t <= t)),
+    before = framing(Math.max(0, t - 1 / F)), after = framing(t),
+    speed = Math.max(Math.abs(after[0] - before[0]) * A,
+      Math.abs(after[1] - before[1]) * S, Math.abs(after[2] - before[2]) * B / height),
+    shutter = Math.min(0.35, 3 / Math.max(1, speed)) / F,
+    blur = speed > 12 && t - shutter >= shots[index].t + crossfade
+  // Keep the current frame dominant and never sample across a transition.
+  for (const [i, alpha] of (blur ? [1, 0.1, 0.05] : [1]).entries()) {
+    await page(t - i * shutter / 2, index)
+    c.globalAlpha = alpha
+    c.drawImage(sample, X, Y)
+  }
+  c.restore()
+  rounded(c, X + 0.5, Y + 0.5, A - 1, B - 1, R)
+  c.strokeStyle = '#ffffff14'
+  c.lineWidth = 1
+  c.stroke()
+  const caption = cues.findLast((q) => q.t <= t && t < q.end)
+  if (caption) {
+    let size = phone ? 68 : 44, lines = captionLines(caption, size)
+    while (lines.length > 2 || lines.some((l) => c.measureText(l).width > (phone ? W - 112 : W - 240))) {
+      size -= 2
+      lines = captionLines(caption, size)
+    }
+    const pop = cl(spring((t - caption.t) * 2)),
+      lineHeight = size * 1.16,
+      pillW = Math.max(...lines.map((l) => c.measureText(l).width)) + 64,
+      pillH = lines.length * lineHeight + 30,
+      y = phone ? (Y + B + H - 6) / 2 : Y + B - 28 - pillH / 2
+    c.save()
+    c.translate(W / 2, y)
+    c.scale(interp(0.92, 1, pop), interp(0.92, 1, pop))
+    c.globalAlpha = pop
+    if (!phone) {
+      rounded(c, -pillW / 2, -pillH / 2, pillW, pillH, 24)
+      c.fillStyle = '#0e0f12e8'
+      c.fill()
+    }
+    c.fillStyle = '#fff'
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    lines.forEach((l, i) => c.fillText(l, 0, (i - (lines.length - 1) / 2) * lineHeight))
+    c.restore()
+  }
   c.fillStyle = '#ff6b35'
-  c.fillRect(0, H - 6, (W * t) / D, 6)
+  c.fillRect(0, H - 6, W * cl(t / D), 6)
 }
 const base = join(root, 'moizboard' + (phone ? '-vertical' : ''))
 if (preview) {
   const folder = dir + '-review'
   mkdirSync(folder, { recursive: true })
-  for (const t of [1, 4, 6, 8, 11, 14, 15.72, 17, 19, 23, 27, 31, 35, 38.5]) {
+  for (const t of [0.5, 2, 3.2, 5, 6.4, 8, 9.6, 11, 13.3, 15.6, 17.8, 19.9, 20.9, 21.5, 22.2, 23.9]) {
     await frame(t)
     writeFileSync(
-      folder + '/' + String(t * 100).padStart(4, '0') + '.png',
+      folder + '/' + String(Math.round(t * 100)).padStart(4, '0') + '.png',
       canvas.toBuffer('image/png'),
     )
   }
